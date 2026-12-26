@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const m=require('./model.js'), base=m.train();
+const result=m.evaluate(base);console.log('Held-out synthetic set:', result.correct+'/'+result.total, 'correct');
+assert.ok(result.accuracy>=.8);
+for(const [label,phrase] of m.heldout) assert.equal(m.predict(base,phrase).ranks[0].label,label,phrase);
+assert.equal(m.predict(base,'qzxv blkj').uncertain,true);
+assert.equal(m.predict(base,'').uncertain,true);
+const novel='choropleth topographic cartography';
+const educated=m.train([...m.examples,['History',novel],['History',novel]]);
+assert.equal(m.predict(educated,novel).ranks[0].label,'History');
+assert.equal(m.predict(educated,novel).uncertain,false);
+assert.equal(m.evaluate(base).total,15);
+const p=m.predict(base,'quadratic equation algebra');assert.ok(p.evidence.length>0);
+assert.ok(Math.abs(p.ranks.reduce((s,x)=>s+x.p,0)-1)<1e-12);
+console.log('All assertions passed. Novel-word learning, uncertainty, evidence and normalization verified.');
